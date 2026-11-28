@@ -107,8 +107,8 @@ svg { display: block; flex: none; }
 .user img { flex: none; width: 32px; height: 32px; border-radius: 9999px; object-fit: cover; background: var(--control); }
 .user span { display: block; font-size: 12px; line-height: 16px; color: var(--text-2); }
 .menu .sep { margin: 4px 0; }
-.menu button { width: 100%; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--primary); font-size: 14px; line-height: 20px; text-align: left; transition: background var(--m-feedback) var(--e-default); }
-.menu button:hover, .menu button:focus-visible { background: rgba(0,0,0,.06); }
+.menu button, .menu a { text-decoration: none; width: 100%; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--primary); font-size: 14px; line-height: 20px; text-align: left; transition: background var(--m-feedback) var(--e-default); }
+.menu button:hover, .menu button:focus-visible, .menu a:hover, .menu a:focus-visible { background: rgba(0,0,0,.06); }
 
 /* Toast: errors only */
 .toast { position: fixed; right: 8px; width: 344px; max-width: calc(100vw - 16px); display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px; border-radius: 12px; background: var(--primary); color: #fff; font-size: 16px; line-height: 20px; box-shadow: 0 8px 24px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.1); pointer-events: auto; animation: toast-in var(--m-enter-m) var(--e-enter) both; }
@@ -287,7 +287,7 @@ svg { display: block; flex: none; }
     win.hidden = !view;
     fabWrap.hidden = !st.on || !!view; fab.setAttribute('aria-expanded', ui.menu ? 'true' : 'false');
     const mKey = ui.menu && st.signedIn ? '1' : '';
-    if (menuEl.dataset.k !== mKey) { menuEl.dataset.k = mKey; menuEl.innerHTML = mKey ? '<div class="menu" role="menu" aria-label="Account"><div class="user">' + account + '</div><hr class="sep"><button role="menuitem" type="button" data-act="settings">' + icon(I.settings) + 'Settings</button><button role="menuitem" type="button" data-act="signout">' + icon(I.signout) + 'Sign out</button></div>' : ''; }
+    if (menuEl.dataset.k !== mKey) { menuEl.dataset.k = mKey; menuEl.innerHTML = mKey ? '<div class="menu" role="menu" aria-label="Account"><div class="user">' + account + '</div><hr class="sep"><a role="menuitem" href="' + LUA_URL + '" target="_blank" rel="noopener" data-link="1">' + icon(I.external) + 'Open Lua</a><button role="menuitem" type="button" data-act="settings">' + icon(I.settings) + 'Settings</button><button role="menuitem" type="button" data-act="signout">' + icon(I.signout) + 'Sign out</button></div>' : ''; }
     const t = ui.toast, tk = t ? t.kind + ':' + t.n : '';
     if (toastEl.dataset.k !== tk) {
       toastEl.dataset.k = tk;
@@ -333,6 +333,7 @@ svg { display: block; flex: none; }
   shadow.addEventListener('click', (e) => {
     const el = e.target.closest && e.target.closest('[data-act]');
     if (el) { e.preventDefault(); e.stopPropagation(); act(el.dataset.act, el); return; }
+    if (e.target.closest && e.target.closest('[data-link]')) { ui.menu = false; setTimeout(chromeUi, 0); return; }
     if (e.target.closest && e.target.closest('#fab')) { if (!st.signedIn) { ui.win = true; } else ui.menu = !ui.menu; chromeUi(); return; }
   });
   // Clicks on our controls must not reach the page under them (links, lightboxes)

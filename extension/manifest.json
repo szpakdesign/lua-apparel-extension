@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lua",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Save photos from any site to Lua.",
   "icons": {
     "16": "icons/icon-16.png",
