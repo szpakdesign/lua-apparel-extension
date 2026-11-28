@@ -169,6 +169,21 @@ body.panel-open .page { border-top-right-radius: 8px; }
 .fab-wrap .fab { position: static; color: var(--text-button); }
 .fab-wrap .fab svg { width: 16px; height: 16px; }
 .fab-wrap .menu { right: 0; top: 28px; }
+/* Added: status text on the photo instead of a toast (Figma 7.4, 7.5). Caption/Small, the smallest product text style in Serenity 2 */
+.tile-status { position: absolute; inset: 0; z-index: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px; color: #fff; font-size: 12px; line-height: 16px; text-align: center; pointer-events: none; }
+.tile-status time { color: rgba(255,255,255,.72); }
+/* Added to Lua one step larger: Label/Small 14/20; the date stays Caption/Small */
+.tile-status > span { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; }
+/* The check confirms a save that has just happened (Figma 7.5); on a later hover the text stands alone */
+.tile-status .ok { display: none; flex: none; }
+.tile.is-just .tile-status .ok { display: block; }
+.tile.is-just .tile-status time { display: none; }
+/* Scrim one Serenity step darker: black 48 %, the Scrim default under white content */
+.tile::after { background: rgba(0,0,0,.48); }
+.tile.is-added .tile-action { display: none; }
+.tile.is-added:hover .tile-status, .tile.is-just .tile-status { display: flex; animation: fade-in var(--m-enter-s) var(--e-enter) both; }
+.tile.is-just::after { opacity: 1; }
+
 /* The saved mark sits top left and is a round icon button. On hover it shows X, and the label Remove from Lua appears outside it, to the right, in white on the scrim (7.7) */
 .tile-mark { right: auto; left: 8px; padding: 0; border: 0; cursor: pointer; overflow: visible; transition: transform var(--m-feedback) var(--e-default), background var(--m-feedback) var(--e-default); }
 .tile-mark:hover { background: #fff; }
