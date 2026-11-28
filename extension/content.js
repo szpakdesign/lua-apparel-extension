@@ -171,7 +171,13 @@ svg { display: block; flex: none; }
   const radii = (cs, b) => [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map((v) => px(v, b.width, b.height));
   function boxOf(img) {
     const r = img.getBoundingClientRect(); let L = r.left, T = r.top, R = r.right, B = r.bottom;
-    const clips = [{ b: r, rad: radii(getComputedStyle(img), r) }];
+    const ics = getComputedStyle(img), clips = [{ b: r, rad: radii(ics, r) }];
+    // object-fit: contain leaves empty bands beside the photo; cover only the photo (centred, the default position)
+    if ((ics.objectFit === 'contain' || ics.objectFit === 'scale-down') && img.naturalWidth && img.naturalHeight && r.width && r.height) {
+      let k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight); if (ics.objectFit === 'scale-down') k = Math.min(k, r.width / img.offsetWidth || 1);
+      const w = img.naturalWidth * k, h = img.naturalHeight * k;
+      if (r.width - w > 2) { L += (r.width - w) / 2; R = L + w; } if (r.height - h > 2) { T += (r.height - h) / 2; B = T + h; }
+    }
     for (let el = img.parentElement, i = 0; el && el !== document.documentElement && i < 12; el = el.parentElement, i++) {
       const cs = getComputedStyle(el); if (cs.display === 'contents') continue;
       const clipsX = cs.overflowX !== 'visible', clipsY = cs.overflowY !== 'visible', hasClipPath = cs.clipPath && cs.clipPath !== 'none';
@@ -179,8 +185,12 @@ svg { display: block; flex: none; }
       const b = el.getBoundingClientRect(); if (!b.width || !b.height) continue;
       if (clipsX || hasClipPath) { L = Math.max(L, b.left); R = Math.min(R, b.right); }
       if (clipsY || hasClipPath) { T = Math.max(T, b.top); B = Math.min(B, b.bottom); }
-      clips.push({ b: b, rad: radii(cs, b) });
+      const own = radii(cs, b), round = hasClipPath && /inset\([^)]*round\s+([^)]+)\)/.exec(cs.clipPath);
+      if (round) { const v = px(round[1].trim().split(/\s+/)[0], b.width, b.height); for (let n = 0; n < 4; n++) own[n] = Math.max(own[n], v); }
+      clips.push({ b: b, rad: own });
     }
+    const selfClip = ics.clipPath && /inset\([^)]*round\s+([^)]+)\)/.exec(ics.clipPath);
+    if (selfClip) { const v = px(selfClip[1].trim().split(/\s+/)[0], r.width, r.height); for (let n = 0; n < 4; n++) clips[0].rad[n] = Math.max(clips[0].rad[n], v); }
     const rad = [0, 0, 0, 0], near = (p, q) => Math.abs(p - q) <= 2;
     clips.forEach((k) => {
       if (near(k.b.left, L) && near(k.b.top, T)) rad[0] = Math.max(rad[0], k.rad[0]);
@@ -193,7 +203,8 @@ svg { display: block; flex: none; }
       const b = el.getBoundingClientRect(); if (!near(b.left, L) || !near(b.top, T) || !near(b.right, R) || !near(b.bottom, B)) continue;
       const own = radii(getComputedStyle(el), b); if (own.some(Boolean)) { own.forEach((v, n) => { rad[n] = v; }); break; }
     }
-    return { left: L, top: T, width: Math.max(0, R - L), height: Math.max(0, B - T), right: R, bottom: B, radius: rad.map((v) => v + 'px').join(' ') };
+    const cap = Math.min(R - L, B - T) / 2;
+    return { left: L, top: T, width: Math.max(0, R - L), height: Math.max(0, B - T), right: R, bottom: B, radius: rad.map((v) => Math.max(0, Math.min(v, cap)) + 'px').join(' ') };
   }
   function imageAt(x, y) {
     const els = document.elementsFromPoint(x, y);
