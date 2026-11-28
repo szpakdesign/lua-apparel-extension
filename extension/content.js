@@ -287,7 +287,7 @@ svg { display: block; flex: none; }
     win.hidden = !view;
     fabWrap.hidden = !st.on || !!view; fab.setAttribute('aria-expanded', ui.menu ? 'true' : 'false');
     const mKey = ui.menu && st.signedIn ? '1' : '';
-    if (menuEl.dataset.k !== mKey) { menuEl.dataset.k = mKey; menuEl.innerHTML = mKey ? '<div class="menu" role="menu" aria-label="Account"><div class="user">' + account + '</div><hr class="sep"><a role="menuitem" href="' + LUA_URL + '" target="_blank" rel="noopener" data-link="1">' + icon(I.external) + 'Open Lua</a><button role="menuitem" type="button" data-act="settings">' + icon(I.settings) + 'Settings</button><button role="menuitem" type="button" data-act="signout">' + icon(I.signout) + 'Sign out</button></div>' : ''; }
+    if (menuEl.dataset.k !== mKey) { menuEl.dataset.k = mKey; menuEl.innerHTML = mKey ? '<div class="menu" role="menu" aria-label="Account"><div class="user">' + account + '</div><hr class="sep"><a role="menuitem" href="' + LUA_URL + '" target="_blank" rel="noopener" data-link="1">' + icon(I.external) + 'Go to Lua Apparel</a><hr class="sep"><button role="menuitem" type="button" data-act="settings">' + icon(I.settings) + 'Settings</button><button role="menuitem" type="button" data-act="signout">' + icon(I.signout) + 'Sign out</button></div>' : ''; }
     const t = ui.toast, tk = t ? t.kind + ':' + t.n : '';
     if (toastEl.dataset.k !== tk) {
       toastEl.dataset.k = tk;
