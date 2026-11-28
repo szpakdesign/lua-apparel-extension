@@ -134,7 +134,7 @@ svg { display: block; flex: none; }
   let st = Object.assign({}, DEFAULTS);                       // kept in chrome.storage.local, shared by every tab
   const ui = { menu: false, settings: false, win: false, signing: false, signedOk: false, toast: null };
   const saving = new Map(), just = new Map();               // key -> img, for the states that outlive the hover
-  let target = null, savedImgs = [], frame = 0, toastN = 0;
+  let target = null, savedImgs = [], frame = 0, toastN = 0, lastX = -1, lastY = -1;
 
   const store = (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) ? chrome.storage.local : null;
   const asset = (p) => (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL) ? chrome.runtime.getURL(p) : p;
@@ -164,6 +164,17 @@ svg { display: block; flex: none; }
   const active = () => st.on && st.signedIn;
   const ours = (e) => e.composedPath && e.composedPath().indexOf(host) > -1;
 
+  // Corner radius of the photo; when the photo itself is square, the rounded box that clips it (same size, a few levels up)
+  function radiusOf(img) {
+    const r = img.getBoundingClientRect(); let el = img;
+    for (let i = 0; i < 5 && el && el.nodeType === 1; i++) {
+      const cs = getComputedStyle(el), b = el.getBoundingClientRect();
+      if (Math.abs(b.width - r.width) > 2 || Math.abs(b.height - r.height) > 2) break;
+      if (parseFloat(cs.borderTopLeftRadius) > 0 && (el === img || cs.overflow !== 'visible')) return cs.borderRadius;
+      el = el.parentElement;
+    }
+    return '0px';
+  }
   function imageAt(x, y) {
     const els = document.elementsFromPoint(x, y);
     for (let i = 0; i < els.length; i++) { const el = els[i]; if (el === host) continue; if (el.tagName === 'IMG' && eligible(el)) return el; }
@@ -195,6 +206,7 @@ svg { display: block; flex: none; }
   function layout() {
     frame = 0; mount();
     const want = new Map();
+    if (target && !target.isConnected) target = lastX < 0 ? null : imageAt(lastX, lastY);   // the page replaced the element
     if (active()) {
       saving.forEach((img, k) => want.set(k, img)); just.forEach((img, k) => want.set(k, img));
       if (target && eligible(target)) { const k = keyOf(target); if (k && !want.has(k) && cardState(k, target)) want.set(k, target); }
@@ -206,7 +218,7 @@ svg { display: block; flex: none; }
       if (!c) { c = { el: document.createElement('div'), img: img, state: '' }; c.el.className = 'card'; c.el.dataset.key = k; cardsEl.appendChild(c.el); cards.set(k, c); }
       c.img = img;
       if (c.state !== state) { c.state = state; c.el.innerHTML = cardHtml(state, k); }
-      place(c.el, img); c.el.style.borderRadius = getComputedStyle(img).borderRadius;
+      place(c.el, img); c.el.style.borderRadius = radiusOf(img);
     });
     // marks on saved photos that are on screen
     const seen = new Set(), vh = innerHeight, vw = innerWidth;
@@ -302,12 +314,14 @@ svg { display: block; flex: none; }
   marksEl.addEventListener('pointerover', (e) => { const m = e.target.closest && e.target.closest('.mark'); if (m && m._img) { target = m._img; schedule(); } });
   document.addEventListener('pointermove', (e) => {
     if (!active()) { if (target) { target = null; schedule(); } return; }
-    if (ours(e)) return;                                      // over our own button or mark: keep the photo
-    const img = imageAt(e.clientX, e.clientY);
+    lastX = e.clientX; lastY = e.clientY;
+    // Sites such as Pinterest redraw a photo when the pointer moves onto our button, so look the photo up again every time
+    const img = imageAt(lastX, lastY);
+    if (!img && ours(e) && target && target.isConnected) return;   // over our own button or mark: keep the photo
     if (img !== target) { target = img; schedule(); }
   }, { capture: true, passive: true });
   // Only when the pointer leaves the page itself; a capture listener for pointerleave would also fire when it moves from the photo onto our button
-  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget && !ours(e)) { target = null; schedule(); } }, true);
+  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget && !ours(e)) { target = null; lastX = lastY = -1; schedule(); } }, true);
   document.addEventListener('keydown', (e) => {
     if (e.altKey && e.code === 'KeyL' && !e.ctrlKey && !e.metaKey && active() && target) { e.preventDefault(); e.stopPropagation(); save(target); }
     else if (e.key === 'Escape' && (ui.menu || ui.settings)) { ui.menu = false; if (ui.settings) leave(() => { ui.settings = false; }); else chromeUi(); }
