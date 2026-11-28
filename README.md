@@ -46,3 +46,14 @@ With the panel closed, a 24 px Lua mark in the top right corner opens it again (
 - V3: the saved mark sits top left on the photo; hovering it turns it into X with the label Remove from Lua, and a click removes the photo from Lua. A toast confirms sign-in. A floating More button (three dots, top right) opens the V2 menu: account, Settings, Sign out; Settings opens the V2 settings window.
 - V3 motion: the hover button pops in and lightens on hover; the loader fades in; the check draws itself after a save; the mark pops in, and on hover the Lua mark and X cross-fade while the label slides in; the More button, menu, window and toast enter with the Serenity enter patterns. X is drawn as thick as the line of the Lua mark (1 px at 12 px). Reduced motion turns all of it off.
 - V3 sign-in: Continue with Google shows a loader on the button, then Signed in with a check on the button, and the window leaves by itself; no toast for a success. A failed sign-in shows a toast under the window with Try again (bar: Sign-in fails).
+
+## The real extension (`extension/`)
+
+Manifest V3, for Chrome and Brave. It follows V3 of the prototype (Figma "7. Chrome extension · V3").
+
+- Install: open `chrome://extensions` (Brave: `brave://extensions`), turn on Developer mode, Load unpacked, choose the `extension` folder. Reload the tabs that were already open.
+- It runs on every http and https page. All of its UI lives in one shadow root, so the page's styles and its own never mix.
+- Photos are any `<img>` at least 140 px on each side under the pointer. A save is keyed by the image address without its query string.
+- Demo build, Nov 28, 2026: saves are kept in this browser only (`chrome.storage.local`, key `lua`). Set `ENDPOINT` at the top of `content.js` to POST each save as JSON. Sign-in is simulated and the account shown is the fictional one from the mock-ups.
+- The toolbar icon turns the extension on and off for every tab (badge "off").
+- Fonts: Inter Regular and Medium 4.1 are bundled (`extension/fonts`, SIL Open Font License).
