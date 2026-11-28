@@ -163,6 +163,13 @@ body.panel-open .page { border-top-right-radius: 8px; }
 .tile.is-saving .tile-action { display: none; }
 .tile.is-saving .tile-spin { display: block; }
 .toast { top: 8px; }
+/* Added: status text on the photo instead of a toast (Figma 7.4, 7.5). Caption/Small, the smallest product text style in Serenity 2 */
+.tile-status { position: absolute; inset: 0; z-index: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px; color: #fff; font-size: 12px; line-height: 16px; text-align: center; pointer-events: none; }
+.tile-status time { color: rgba(255,255,255,.72); }
+.tile.is-added .tile-action { display: none; }
+.tile.is-added:hover .tile-status, .tile.is-just .tile-status { display: flex; animation: fade-in var(--m-enter-s) var(--e-enter) both; }
+.tile.is-just::after { opacity: 1; }
+.tile.is-just .tile-status time { display: none; }
 </style>
 </head>
 <body>
@@ -183,6 +190,7 @@ body.panel-open .page { border-top-right-radius: 8px; }
   </div>
 </main>
 
+<section class="xwin" id="win" aria-label="Lua extension" hidden></section>
 <div id="toast-slot"></div>
 
 <div class="demo-bar" role="region" aria-label="Prototype controls">
@@ -217,34 +225,38 @@ body.panel-open .page { border-top-right-radius: 8px; }
   var INFO_I = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 9.16667V13.9583M17.5 10C17.5 14.1417 14.1417 17.5 10 17.5C5.85833 17.5 2.5 14.1417 2.5 10C2.5 5.85833 5.85833 2.5 10 2.5C14.1417 2.5 17.5 5.85833 17.5 10ZM10.625 6.04167C10.625 6.38333 10.3417 6.66667 10 6.66667C9.65833 6.66667 9.375 6.38333 9.375 6.04167C9.375 5.7 9.65833 5.41667 10 5.41667C10.3417 5.41667 10.625 5.7 10.625 6.04167Z"/></svg>';
   var CLOSE_I = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6L18 18"/></svg>';
 
-  var s = { signedIn: !params.has('signedout'), on: true, added: {}, saving: {}, toast: null, failOnce: params.has('fail'), pending: null };
-  var grid = document.getElementById('grid'), slot = document.getElementById('toast-slot');
+  var s = { signedIn: params.has('signedin'), win: !params.has('signedin'), when: {}, just: {}, on: true, added: {}, saving: {}, toast: null, failOnce: params.has('fail'), pending: null };
+  var grid = document.getElementById('grid'), slot = document.getElementById('toast-slot'), win = document.getElementById('win');
+  var XCLOSE_I = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6L18 18"/></svg>';
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function stamp(d) { var h = d.getHours(), ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + String(d.getMinutes()).padStart(2, '0') + ap + ' ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
   var toastTimer = null, hovered = null;
   function src(i) { return '/img/post-' + String(i + 1).padStart(2, '0') + '.jpg'; }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
   grid.innerHTML = POSTS.map(function (t, i) {
-    return '<li class="tile" data-i="' + i + '"><img src="' + src(i) + '" alt="' + esc(t) + '"><button class="tile-action" type="button" data-i="' + i + '"></button><span class="tile-spin" role="progressbar" aria-label="Saving to Lua"></span><span class="tile-mark" aria-hidden="true">' + SYMBOL + '</span></li>';
+    return '<li class="tile" data-i="' + i + '"><img src="' + src(i) + '" alt="' + esc(t) + '"><button class="tile-action" type="button" data-i="' + i + '"></button><span class="tile-spin" role="progressbar" aria-label="Saving to Lua"></span><span class="tile-status" role="status"><span>Added to Lua</span><time></time></span><span class="tile-mark" aria-hidden="true">' + SYMBOL + '</span></li>';
   }).join('');
 
   function render() {
     document.body.classList.toggle('ext-off', !s.on);
+    // First run, signed out: the sign-in window from V2 (Figma 7.0)
+    var showWin = s.on && !s.signedIn && s.win;
+    if (showWin && win.hidden) win.innerHTML = '<div class="head"><span class="logo">' + SYMBOL + '</span><span class="head-actions"><button class="icon-btn" type="button" data-act="win-close" aria-label="Close">' + XCLOSE_I + '</button></span></div><p class="desc">Save photos from any site to Lua.</p><button class="btn btn--google" type="button" data-act="signin">' + GOOGLE + 'Continue with Google</button>';
+    win.hidden = !showWin;
     [].forEach.call(grid.children, function (li, i) {
       var added = !!s.added[i], saving = !!s.saving[i], b = li.querySelector('.tile-action');
-      li.classList.toggle('is-added', added); li.classList.toggle('is-saving', saving);
-      b.classList.toggle('is-label', added);
-      b.innerHTML = added ? SYMBOL + 'In Lua' : SYMBOL + 'Add to Lua';
-      b.setAttribute('aria-label', added ? 'In Lua' : 'Add to Lua');
-      if (added) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+      li.classList.toggle('is-added', added); li.classList.toggle('is-saving', saving); li.classList.toggle('is-just', !!s.just[i]);
+      li.querySelector('.tile-status time').textContent = s.when[i] || '';
+            b.innerHTML = SYMBOL + 'Add to Lua';
+      b.setAttribute('aria-label', 'Add to Lua');
     });
     renderToast(); syncDemo();
   }
   function renderToast() {
     var t = s.toast, h = '', close = '<button class="close" type="button" data-act="toast-close" aria-label="Close">' + CLOSE_I + '</button>';
     if (t) {
-      if (t.kind === 'saved') h = '<div class="toast" role="status">' + OK_I + '<span>Saved to Lua</span><button type="button" data-act="undo">Undo</button>' + close + '</div>';
-      else if (t.kind === 'failed') h = '<div class="toast" role="alert">' + BAD_I + '<span>Couldn\'t save</span><button type="button" data-act="retry">Try again</button>' + close + '</div>';
-      else h = '<div class="toast" role="status">' + INFO_I + '<span>Sign in to save to Lua</span><button type="button" data-act="signin">Sign in</button>' + close + '</div>';
+      h = '<div class="toast" role="alert">' + BAD_I + '<span>Couldn\'t save</span><button type="button" data-act="retry">Try again</button>' + close + '</div>';
     }
     var k = t ? t.kind + ':' + t.i + ':' + t.n : '';
     if (slot.dataset.k !== k) { slot.innerHTML = h; slot.dataset.k = k; }
@@ -257,23 +269,25 @@ body.panel-open .page { border-top-right-radius: 8px; }
   // One click or Alt+L saves the photo at once
   function save(i) {
     if (!s.on || s.added[i] || s.saving[i]) return;
-    if (!s.signedIn) { s.pending = i; toast({ kind: 'signin', i: i }); render(); return; }
-    s.saving[i] = true; if (s.toast && s.toast.kind !== 'saved') toast(null); render();
+    if (!s.signedIn) { s.pending = i; s.win = true; render(); var g = win.querySelector('[data-act="signin"]'); if (g) g.focus(); return; }
+    s.saving[i] = true; toast(null); render();
     setTimeout(function () {
       delete s.saving[i];
       if (s.failOnce) { s.failOnce = false; toast({ kind: 'failed', i: i }); render(); return; }
-      s.added[i] = true; toast({ kind: 'saved', i: i }, 5000); render();
+      s.added[i] = true; s.when[i] = stamp(new Date()); s.just[i] = true; render();
+      setTimeout(function () { delete s.just[i]; render(); }, 1800);
     }, 900);
   }
   function act(a) {
     var t = s.toast;
-    if (a === 'undo' && t) { delete s.added[t.i]; toast(null); render(); }
-    else if (a === 'retry' && t) { var i = t.i; toast(null); render(); save(i); }
-    else if (a === 'signin') { var p = s.pending; s.signedIn = true; s.pending = null; toast(null); render(); if (p !== null) save(p); }
+    if (a === 'retry' && t) { var i = t.i; toast(null); render(); save(i); }
+    else if (a === 'signin') { var p = s.pending; s.signedIn = true; s.win = false; s.pending = null; toast(null); render(); if (p !== null) save(p); }
+    else if (a === 'win-close') { s.win = false; s.pending = null; render(); }
     else if (a === 'toast-close') { toast(null); render(); }
   }
+  win.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
   slot.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
-  grid.addEventListener('click', function (e) { var b = e.target.closest('.tile-action'); if (b && b.getAttribute('aria-disabled') !== 'true') save(+b.dataset.i); });
+  grid.addEventListener('click', function (e) { var b = e.target.closest('.tile-action'); if (b) save(+b.dataset.i); });
   grid.addEventListener('mouseover', function (e) { var li = e.target.closest('.tile'); hovered = li ? +li.dataset.i : null; });
   grid.addEventListener('mouseleave', function () { hovered = null; });
   document.addEventListener('keydown', function (e) { if (e.altKey && e.code === 'KeyL' && hovered !== null) { e.preventDefault(); save(hovered); } });
@@ -281,11 +295,11 @@ body.panel-open .page { border-top-right-radius: 8px; }
   function syncDemo() { var on = { signedout: !s.signedIn, fail: s.failOnce, off: !s.on }; [].forEach.call(document.querySelectorAll('[data-demo]'), function (b) { b.setAttribute('aria-pressed', on[b.dataset.demo] ? 'true' : 'false'); }); }
   document.querySelector('.demo-bar').addEventListener('click', function (e) {
     var d = e.target.closest('[data-demo]'); if (!d) return;
-    if (d.dataset.demo === 'signedout') { s.signedIn = !s.signedIn; s.pending = null; toast(null); }
+    if (d.dataset.demo === 'signedout') { s.signedIn = !s.signedIn; s.win = !s.signedIn; s.pending = null; toast(null); }
     else if (d.dataset.demo === 'off') { s.on = !s.on; toast(null); }
     else {
       // Show the failed save at once on the first photo that is not in Lua yet
-      s.on = true; s.signedIn = true; s.failOnce = true; toast(null); render();
+      s.on = true; s.signedIn = true; s.win = false; s.failOnce = true; toast(null); render();
       for (var i = 0; i < grid.children.length; i++) { if (!s.added[i] && !s.saving[i]) { save(i); break; } }
       return;
     }
