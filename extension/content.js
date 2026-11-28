@@ -164,16 +164,36 @@ svg { display: block; flex: none; }
   const active = () => st.on && st.signedIn;
   const ours = (e) => e.composedPath && e.composedPath().indexOf(host) > -1;
 
-  // Corner radius of the photo; when the photo itself is square, the rounded box that clips it (same size, a few levels up)
-  function radiusOf(img) {
-    const r = img.getBoundingClientRect(); let el = img;
-    for (let i = 0; i < 5 && el && el.nodeType === 1; i++) {
-      const cs = getComputedStyle(el), b = el.getBoundingClientRect();
-      if (Math.abs(b.width - r.width) > 2 || Math.abs(b.height - r.height) > 2) break;
-      if (parseFloat(cs.borderTopLeftRadius) > 0 && (el === img || cs.overflow !== 'visible')) return cs.borderRadius;
-      el = el.parentElement;
+  // The part of the photo you actually see, and its corners. Sites crop and round a photo with boxes around it
+  // (Pinterest and Instagram both do), so the photo's own box and radius are not enough: walk up through the boxes
+  // that clip it, cut the rectangle to them, and take each corner's radius from whichever box that corner belongs to.
+  const px = (v, w, h) => { const parts = String(v).split(' '); const one = (s, side) => s.indexOf('%') > -1 ? parseFloat(s) * side / 100 : parseFloat(s) || 0; return Math.max(one(parts[0], w), one(parts[1] || parts[0], h)); };
+  const radii = (cs, b) => [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map((v) => px(v, b.width, b.height));
+  function boxOf(img) {
+    const r = img.getBoundingClientRect(); let L = r.left, T = r.top, R = r.right, B = r.bottom;
+    const clips = [{ b: r, rad: radii(getComputedStyle(img), r) }];
+    for (let el = img.parentElement, i = 0; el && el !== document.documentElement && i < 12; el = el.parentElement, i++) {
+      const cs = getComputedStyle(el); if (cs.display === 'contents') continue;
+      const clipsX = cs.overflowX !== 'visible', clipsY = cs.overflowY !== 'visible', hasClipPath = cs.clipPath && cs.clipPath !== 'none';
+      if (!clipsX && !clipsY && !hasClipPath) continue;
+      const b = el.getBoundingClientRect(); if (!b.width || !b.height) continue;
+      if (clipsX || hasClipPath) { L = Math.max(L, b.left); R = Math.min(R, b.right); }
+      if (clipsY || hasClipPath) { T = Math.max(T, b.top); B = Math.min(B, b.bottom); }
+      clips.push({ b: b, rad: radii(cs, b) });
     }
-    return '0px';
+    const rad = [0, 0, 0, 0], near = (p, q) => Math.abs(p - q) <= 2;
+    clips.forEach((k) => {
+      if (near(k.b.left, L) && near(k.b.top, T)) rad[0] = Math.max(rad[0], k.rad[0]);
+      if (near(k.b.right, R) && near(k.b.top, T)) rad[1] = Math.max(rad[1], k.rad[1]);
+      if (near(k.b.right, R) && near(k.b.bottom, B)) rad[2] = Math.max(rad[2], k.rad[2]);
+      if (near(k.b.left, L) && near(k.b.bottom, B)) rad[3] = Math.max(rad[3], k.rad[3]);
+    });
+    // Nothing found: some sites round the photo with a box of the same size that does not clip (a mask, a hover layer)
+    if (!rad.some(Boolean)) for (let el = img.parentElement, i = 0; el && el !== document.documentElement && i < 12; el = el.parentElement, i++) {
+      const b = el.getBoundingClientRect(); if (!near(b.left, L) || !near(b.top, T) || !near(b.right, R) || !near(b.bottom, B)) continue;
+      const own = radii(getComputedStyle(el), b); if (own.some(Boolean)) { own.forEach((v, n) => { rad[n] = v; }); break; }
+    }
+    return { left: L, top: T, width: Math.max(0, R - L), height: Math.max(0, B - T), right: R, bottom: B, radius: rad.map((v) => v + 'px').join(' ') };
   }
   function imageAt(x, y) {
     const els = document.elementsFromPoint(x, y);
@@ -197,12 +217,7 @@ svg { display: block; flex: none; }
     if (state === 'just') return scrim + '<div class="status" role="status"><span class="msg"><span class="draw">' + icon(I.check) + '</span>Added to Lua</span></div>';
     return scrim + '<div class="status"><span class="msg">Already in Lua</span><span class="when">Added ' + stamp(st.saved[key].time) + '</span></div>';
   }
-  function place(el, img, extra) {
-    const r = img.getBoundingClientRect();
-    el.style.left = r.left + (extra || 0) + 'px'; el.style.top = r.top + (extra || 0) + 'px';
-    if (!extra) { el.style.width = r.width + 'px'; el.style.height = r.height + 'px'; }
-    return r;
-  }
+  function place(el, img) { const r = boxOf(img); el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.width = r.width + 'px'; el.style.height = r.height + 'px'; el.style.borderRadius = r.radius; }
   function layout() {
     frame = 0; mount();
     const want = new Map();
@@ -218,13 +233,13 @@ svg { display: block; flex: none; }
       if (!c) { c = { el: document.createElement('div'), img: img, state: '' }; c.el.className = 'card'; c.el.dataset.key = k; cardsEl.appendChild(c.el); cards.set(k, c); }
       c.img = img;
       if (c.state !== state) { c.state = state; c.el.innerHTML = cardHtml(state, k); }
-      place(c.el, img); c.el.style.borderRadius = radiusOf(img);
+      place(c.el, img);
     });
     // marks on saved photos that are on screen
     const seen = new Set(), vh = innerHeight, vw = innerWidth;
     if (active()) savedImgs.forEach((img) => {
       const k = keyOf(img); if (!img.isConnected || !st.saved[k] || seen.has(k) || !eligible(img)) return;
-      const r = img.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
+      const r = boxOf(img); if (r.width < 40 || r.height < 40 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
       seen.add(k);
       let m = null;
       for (const el of marksEl.children) if (el.dataset.key === k) { m = el; break; }
