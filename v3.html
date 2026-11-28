@@ -240,6 +240,8 @@ body.panel-open .page { border-top-right-radius: 8px; }
 
   function render() {
     document.body.classList.toggle('ext-off', !s.on);
+    // Signed out: nothing of Lua on the photos, no hover action
+    document.body.classList.toggle('signed-out', !s.signedIn);
     // First run, signed out: the sign-in window from V2 (Figma 7.0)
     var showWin = s.on && !s.signedIn && s.win;
     if (showWin && win.hidden) win.innerHTML = '<div class="head"><span class="logo">' + SYMBOL + '</span><span class="head-actions"><button class="icon-btn" type="button" data-act="win-close" aria-label="Close">' + XCLOSE_I + '</button></span></div><p class="desc">Save photos from any site to Lua.</p><button class="btn btn--google" type="button" data-act="signin">' + GOOGLE + 'Continue with Google</button>';
@@ -269,7 +271,7 @@ body.panel-open .page { border-top-right-radius: 8px; }
   // One click or Alt+L saves the photo at once
   function save(i) {
     if (!s.on || s.added[i] || s.saving[i]) return;
-    if (!s.signedIn) { s.pending = i; s.win = true; render(); var g = win.querySelector('[data-act="signin"]'); if (g) g.focus(); return; }
+    if (!s.signedIn) return;
     s.saving[i] = true; toast(null); render();
     setTimeout(function () {
       delete s.saving[i];
@@ -296,7 +298,7 @@ body.panel-open .page { border-top-right-radius: 8px; }
   document.querySelector('.demo-bar').addEventListener('click', function (e) {
     var d = e.target.closest('[data-demo]'); if (!d) return;
     if (d.dataset.demo === 'signedout') { s.signedIn = !s.signedIn; s.win = !s.signedIn; s.pending = null; toast(null); }
-    else if (d.dataset.demo === 'off') { s.on = !s.on; toast(null); }
+    else if (d.dataset.demo === 'off') { s.on = !s.on; if (s.on && !s.signedIn) s.win = true; toast(null); }
     else {
       // Show the failed save at once on the first photo that is not in Lua yet
       s.on = true; s.signedIn = true; s.win = false; s.failOnce = true; toast(null); render();
