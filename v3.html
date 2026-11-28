@@ -170,12 +170,31 @@ body.panel-open .page { border-top-right-radius: 8px; }
 .fab-wrap .fab svg { width: 16px; height: 16px; }
 .fab-wrap .menu { right: 0; top: 28px; }
 /* The saved mark sits top left and is a round icon button. On hover it shows X, and the label Remove from Lua appears outside it, to the right, in white on the scrim (7.7) */
-.tile-mark { right: auto; left: 8px; padding: 0; border: 0; cursor: pointer; overflow: visible; }
+.tile-mark { right: auto; left: 8px; padding: 0; border: 0; cursor: pointer; overflow: visible; transition: transform var(--m-feedback) var(--e-default), background var(--m-feedback) var(--e-default); }
+.tile-mark:hover { background: #fff; }
+.tile-mark:active { transform: scale(.92); }
+.tile-mark .m, .tile-mark .x { position: absolute; inset: 0; margin: auto; transition: opacity var(--m-toggle) var(--e-default), transform var(--m-toggle) var(--e-default); }
 .tile-mark .m { display: grid; place-items: center; width: 20px; height: 20px; }
-.tile-mark .x { display: none; width: 12px; height: 12px; }
-.tile-mark .lbl { display: none; position: absolute; left: 26px; top: 2px; color: #fff; font-size: 12px; line-height: 16px; white-space: nowrap; pointer-events: none; }
-.tile-mark:hover .m, .tile-mark:focus-visible .m { display: none; }
-.tile-mark:hover .x, .tile-mark:focus-visible .x, .tile-mark:hover .lbl, .tile-mark:focus-visible .lbl { display: block; }
+/* X drawn as thick as the line of the Lua mark: 1 px at this size */
+.tile-mark .x { display: block; width: 12px; height: 12px; stroke-width: 2; opacity: 0; transform: rotate(-45deg) scale(.6); }
+.tile-mark .lbl { display: block; position: absolute; left: 26px; top: 2px; color: #fff; font-size: 12px; line-height: 16px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(-4px); transition: opacity var(--m-enter-s) var(--e-enter), transform var(--m-enter-s) var(--e-enter); }
+.tile-mark:hover .m, .tile-mark:focus-visible .m { opacity: 0; transform: scale(.6); }
+.tile-mark:hover .x, .tile-mark:focus-visible .x { opacity: 1; transform: none; }
+.tile-mark:hover .lbl, .tile-mark:focus-visible .lbl { opacity: 1; transform: none; }
+/* Micro-interactions, on the Serenity motion tokens */
+.tile-action:hover { background: #fff; }
+.tile.is-saving .tile-spin { animation: spin var(--m-spin) linear infinite, spin-in var(--m-enter-s) var(--e-enter) both; }
+@keyframes spin-in { from { opacity: 0; } }
+/* The check draws itself once, right after the save */
+.tile.is-just .tile-status .ok path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw var(--m-enter-m) var(--e-default) var(--m-enter-s) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.tile.is-just .tile-status .msg { animation: fade-in var(--m-enter-m) var(--e-enter) both; }
+.tile-status time { animation: fade-in var(--m-enter-m) var(--e-enter) var(--m-stagger) both; }
+.fab-wrap .fab { transition: background var(--m-feedback) var(--e-default), transform var(--m-feedback) var(--e-default); }
+.fab-wrap .fab:hover, .fab-wrap .fab[aria-expanded="true"] { background: #fff; }
+.fab-wrap .fab:active { transform: scale(.92); }
+.fab-wrap:not([hidden]) .fab { animation: pop var(--m-enter-m) var(--e-default) both; }
+.row, .acct, .xwin .btn { transition: opacity var(--m-feedback) var(--e-default), background var(--m-feedback) var(--e-default), transform var(--m-feedback) var(--e-default); }
 </style>
 </head>
 <body>
