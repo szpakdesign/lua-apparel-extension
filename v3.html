@@ -197,6 +197,10 @@ body.panel-open .page { border-top-right-radius: 8px; }
 .tile-mark:hover .x, .tile-mark:focus-visible .x { opacity: 1; transform: none; }
 .tile-mark:hover .lbl, .tile-mark:focus-visible .lbl { opacity: 1; transform: none; }
 /* Micro-interactions, on the Serenity motion tokens */
+.btn--google .spinner { width: 20px; height: 20px; border-color: rgba(255,255,255,.24); border-top-color: #fff; }
+.btn--google[aria-disabled="true"] { cursor: default; }
+.btn--google.is-done { animation: fade-in var(--m-enter-s) var(--e-enter) both; }
+.btn--google .draw path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw var(--m-enter-m) var(--e-default) var(--m-feedback) forwards; }
 .tile-action:hover { background: #fff; }
 .tile.is-saving .tile-spin { animation: spin var(--m-spin) linear infinite, spin-in var(--m-enter-s) var(--e-enter) both; }
 @keyframes spin-in { from { opacity: 0; } }
@@ -244,6 +248,7 @@ body.panel-open .page { border-top-right-radius: 8px; }
   <span class="demo-sep" aria-hidden="true"></span>
   <div role="group" aria-label="Show a state" style="display:flex;gap:8px">
     <button class="tag" type="button" data-demo="signedout" aria-pressed="false">Signed out</button>
+    <button class="tag" type="button" data-demo="signinfail" aria-pressed="false">Sign-in fails</button>
     <button class="tag" type="button" data-demo="fail" aria-pressed="false">Save fails</button>
     <button class="tag" type="button" data-demo="off" aria-pressed="false">Turned off</button>
   </div>
@@ -266,10 +271,11 @@ body.panel-open .page { border-top-right-radius: 8px; }
   var INFO_I = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 9.16667V13.9583M17.5 10C17.5 14.1417 14.1417 17.5 10 17.5C5.85833 17.5 2.5 14.1417 2.5 10C2.5 5.85833 5.85833 2.5 10 2.5C14.1417 2.5 17.5 5.85833 17.5 10ZM10.625 6.04167C10.625 6.38333 10.3417 6.66667 10 6.66667C9.65833 6.66667 9.375 6.38333 9.375 6.04167C9.375 5.7 9.65833 5.41667 10 5.41667C10.3417 5.41667 10.625 5.7 10.625 6.04167Z"/></svg>';
   var CLOSE_I = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6L18 18"/></svg>';
 
-  var s = { menu: false, settings: false, hoverBtn: true, signedIn: params.has('signedin'), win: !params.has('signedin'), when: {}, just: {}, on: true, added: {}, saving: {}, toast: null, failOnce: params.has('fail'), pending: null };
+  var s = { signing: false, signedOk: false, failSignin: params.has('signinfail'), menu: false, settings: false, hoverBtn: true, signedIn: params.has('signedin'), win: !params.has('signedin'), when: {}, just: {}, on: true, added: {}, saving: {}, toast: null, failOnce: params.has('fail'), pending: null };
   var grid = document.getElementById('grid'), slot = document.getElementById('toast-slot'), win = document.getElementById('win');
   var XCLOSE_I = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6L18 18"/></svg>';
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var CHECK_I = '<svg class="draw" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.38L9.75 17.4L19.5 7.12"/></svg>';
   function kbd(k) { return '<kbd class="kbd">' + k + '</kbd>'; }
   var fabWrap = document.getElementById('fab-wrap'), fab = document.getElementById('fab'), fabMenu = document.getElementById('fab-menu'); fab.innerHTML = MORE_I;
   function stamp(d) { var h = d.getHours(), ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + String(d.getMinutes()).padStart(2, '0') + ap + ' ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
@@ -288,7 +294,7 @@ body.panel-open .page { border-top-right-radius: 8px; }
     // First run, signed out: the sign-in window from V2 (Figma 7.0)
     var closeB = '<button class="icon-btn" type="button" data-act="win-close" aria-label="Close">' + XCLOSE_I + '</button>';
     var view = !s.on ? '' : (!s.signedIn && s.win ? 'signin' : (s.signedIn && s.settings ? 'settings' : ''));
-    if (view === 'signin') win.innerHTML = '<div class="head"><span class="logo">' + SYMBOL + '</span><span class="head-actions">' + closeB + '</span></div><p class="desc">Save photos from any site to Lua.</p><button class="btn btn--google" type="button" data-act="signin">' + GOOGLE + 'Continue with Google</button>';
+    if (view === 'signin') win.innerHTML = '<div class="head"><span class="logo">' + SYMBOL + '</span><span class="head-actions">' + closeB + '</span></div><p class="desc">Save photos from any site to Lua.</p>' + (s.signing ? '<button class="btn btn--google" type="button" aria-disabled="true" aria-label="Signing in"><span class="spinner" aria-hidden="true"></span></button>' : (s.signedOk ? '<button class="btn btn--google is-done" type="button" aria-disabled="true">' + CHECK_I + 'Signed in</button>' : '<button class="btn btn--google" type="button" data-act="signin">' + GOOGLE + 'Continue with Google</button>'));
     else if (view === 'settings') win.innerHTML = '<div class="head"><button class="icon-btn back" type="button" data-act="win-close" aria-label="Back">' + BACK_I + '</button><h2>Settings</h2><span class="head-actions">' + closeB + '</span></div>'
       + '<div class="acct"><img src="/img/account.jpg" alt=""><div><b>Alex Morgan</b><span>alex.morgan@gmail.com</span></div></div>'
       + '<div class="row"><div><b id="set-hover">Button on photos</b><span>Show Add to Lua on hover</span></div><button class="switch" type="button" role="switch" aria-labelledby="set-hover" aria-checked="' + s.hoverBtn + '" data-act="hover-btn"></button></div>'
@@ -315,11 +321,13 @@ body.panel-open .page { border-top-right-radius: 8px; }
   function renderToast() {
     var t = s.toast, h = '', close = '<button class="close" type="button" data-act="toast-close" aria-label="Close">' + CLOSE_I + '</button>';
     if (t) {
-      if (t.kind === 'signedin') h = '<div class="toast" role="status">' + OK_I + '<span>Signed in</span>' + close + '</div>';
+      if (t.kind === 'signin-failed') h = '<div class="toast" role="alert">' + BAD_I + '<span>Couldn\'t sign in</span><button type="button" data-act="signin">Try again</button>' + close + '</div>';
       else h = '<div class="toast" role="alert">' + BAD_I + '<span>Couldn\'t save</span><button type="button" data-act="retry">Try again</button>' + close + '</div>';
     }
     var k = t ? t.kind + ':' + t.i + ':' + t.n : '';
     if (slot.dataset.k !== k) { slot.innerHTML = h; slot.dataset.k = k; }
+    // Under the window while it is open, otherwise under the More button
+    var el = slot.firstChild; if (el) el.style.top = (win.hidden ? 48 : win.offsetTop + win.offsetHeight + 8) + 'px';
   }
   var toastN = 0;
   function toast(t, ms) {
@@ -341,7 +349,16 @@ body.panel-open .page { border-top-right-radius: 8px; }
   function act(a) {
     var t = s.toast;
     if (a === 'retry' && t) { var i = t.i; toast(null); render(); save(i); }
-    else if (a === 'signin') { s.signedIn = true; s.win = false; s.settings = false; toast({ kind: 'signedin' }, 4000); render(); }
+    else if (a === 'signin') {
+      // Loader on the button, then the confirmation on the button, then the window leaves by itself. A failure shows a toast under the window.
+      if (s.signing || s.signedOk) return; s.signing = true; s.win = true; toast(null); render();
+      setTimeout(function () {
+        s.signing = false;
+        if (s.failSignin) { s.failSignin = false; toast({ kind: 'signin-failed' }); render(); return; }
+        s.signedOk = true; render();
+        setTimeout(function () { s.signedOk = false; s.signedIn = true; s.win = false; s.settings = false; render(); }, 1100);
+      }, 1200);
+    }
     else if (a === 'win-close') { s.win = false; s.settings = false; render(); fab.focus(); }
     else if (a === 'settings') { s.menu = false; s.settings = true; render(); }
     else if (a === 'signout') { s.menu = false; s.settings = false; s.signedIn = false; s.win = true; toast(null); render(); }
@@ -359,10 +376,11 @@ body.panel-open .page { border-top-right-radius: 8px; }
   grid.addEventListener('mouseleave', function () { hovered = null; });
   document.addEventListener('keydown', function (e) { if (e.altKey && e.code === 'KeyL' && hovered !== null) { e.preventDefault(); save(hovered); } });
   // Prototype controls
-  function syncDemo() { var on = { signedout: !s.signedIn, fail: s.failOnce, off: !s.on }; [].forEach.call(document.querySelectorAll('[data-demo]'), function (b) { b.setAttribute('aria-pressed', on[b.dataset.demo] ? 'true' : 'false'); }); }
+  function syncDemo() { var on = { signedout: !s.signedIn, signinfail: s.failSignin, fail: s.failOnce, off: !s.on }; [].forEach.call(document.querySelectorAll('[data-demo]'), function (b) { b.setAttribute('aria-pressed', on[b.dataset.demo] ? 'true' : 'false'); }); }
   document.querySelector('.demo-bar').addEventListener('click', function (e) {
     var d = e.target.closest('[data-demo]'); if (!d) return;
     if (d.dataset.demo === 'signedout') { s.signedIn = !s.signedIn; s.win = !s.signedIn; s.menu = false; s.settings = false; toast(null); }
+    else if (d.dataset.demo === 'signinfail') { if (s.signing || s.signedOk) return; s.on = true; s.signedIn = false; s.win = true; s.menu = false; s.settings = false; s.failSignin = true; toast(null); render(); act('signin'); return; }
     else if (d.dataset.demo === 'off') { s.on = !s.on; if (s.on && !s.signedIn) s.win = true; toast(null); }
     else {
       // Show the failed save at once on the first photo that is not in Lua yet
