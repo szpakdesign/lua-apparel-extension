@@ -5,7 +5,7 @@
 
   // Where saved photos go. Empty: they are kept in this browser only (demo). Set a URL to POST each save as JSON.
   const ENDPOINT = '';
-  const LUA_URL = 'https://lua-apparel.vercel.app/';
+  const LUA_URL = 'https://lua-apparel.vercel.app/?screen=grid';   // straight to the feed: the person is already signed in
   const MIN_SIDE = 140;            // smaller images (avatars, icons) are ignored
   const SAVE_MS = 700, JUST_MS = 1800, SIGNIN_MS = 1200, SIGNED_MS = 1100, EXIT_MS = 200;
   const DEFAULTS = { on: true, signedIn: false, winDismissed: false, hoverBtn: true, saved: {} };

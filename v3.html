@@ -300,13 +300,13 @@ body.panel-open .page { border-top-right-radius: 8px; }
       + '<div class="acct"><img src="/img/account.jpg" alt=""><div><b>Alex Morgan</b><span>alex.morgan@gmail.com</span></div></div>'
       + '<div class="row"><div><b id="set-hover">Button on photos</b><span>Show Add to Lua on hover</span></div><button class="switch" type="button" role="switch" aria-labelledby="set-hover" aria-checked="' + s.hoverBtn + '" data-act="hover-btn"></button></div>'
       + '<div class="row"><div><b>Shortcut</b><span>Adds the photo you point at</span></div>' + kbd('Alt+L') + '</div>'
-      + '<a class="btn btn--outlined btn--xs" href="https://lua-apparel.vercel.app/" target="_blank" rel="noopener">Open Lua' + EXT_I + '</a>'
+      + '<a class="btn btn--outlined btn--xs" href="https://lua-apparel.vercel.app/?screen=grid" target="_blank" rel="noopener">Open Lua' + EXT_I + '</a>'
       + '<hr class="sep" style="margin:0">'
       + '<button class="btn btn--ghost btn--xs" type="button" data-act="signout">' + OUT_I + 'Sign out</button>';
     win.hidden = !view;
     // Floating More button: shown while the extension is on and no window is open
     fabWrap.hidden = !s.on || !!view; fab.setAttribute('aria-expanded', s.menu ? 'true' : 'false');
-    fabMenu.innerHTML = s.menu && s.signedIn ? '<div class="menu" role="menu" aria-label="Account"><div class="menu-user"><img src="/img/account.jpg" alt=""><div><b>Alex Morgan</b><span>alex.morgan@gmail.com</span></div></div><hr class="sep"><a role="menuitem" href="https://lua-apparel.vercel.app/" target="_blank" rel="noopener">' + EXT_I + 'Go to Lua Apparel</a><hr class="sep"><button role="menuitem" type="button" data-act="settings">' + GEAR_I + 'Settings</button><button role="menuitem" type="button" data-act="signout">' + OUT_I + 'Sign out</button></div>' : '';
+    fabMenu.innerHTML = s.menu && s.signedIn ? '<div class="menu" role="menu" aria-label="Account"><div class="menu-user"><img src="/img/account.jpg" alt=""><div><b>Alex Morgan</b><span>alex.morgan@gmail.com</span></div></div><hr class="sep"><a role="menuitem" href="https://lua-apparel.vercel.app/?screen=grid" target="_blank" rel="noopener">' + EXT_I + 'Go to Lua Apparel</a><hr class="sep"><button role="menuitem" type="button" data-act="settings">' + GEAR_I + 'Settings</button><button role="menuitem" type="button" data-act="signout">' + OUT_I + 'Sign out</button></div>' : '';
     document.body.classList.toggle('no-hover-btn', !s.hoverBtn);
     [].forEach.call(grid.children, function (li, i) {
       var added = !!s.added[i], saving = !!s.saving[i], b = li.querySelector('.tile-action');
