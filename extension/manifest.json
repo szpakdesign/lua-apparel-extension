@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lua",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Save photos from any site to Lua.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -12,8 +12,8 @@
   "action": {
     "default_title": "Lua: turn on or off",
     "default_icon": {
-      "16": "icons/icon-16.png",
-      "32": "icons/icon-32.png"
+      "16": "icons/bar-neutral-16.png",
+      "32": "icons/bar-neutral-32.png"
     }
   },
   "background": {

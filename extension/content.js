@@ -317,6 +317,9 @@ svg { display: block; flex: none; }
   let scanTimer = 0;
   new MutationObserver(() => { clearTimeout(scanTimer); scanTimer = setTimeout(rescan, 250); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] });
 
+  // Tell the toolbar icon which colour scheme the browser uses
+  try { const mq = matchMedia('(prefers-color-scheme: dark)'); const tell = () => { try { chrome.runtime.sendMessage({ scheme: mq.matches ? 'dark' : 'light' }, () => void chrome.runtime.lastError); } catch (e) {} }; if (window.top === window && typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) { tell(); mq.addEventListener('change', tell); } } catch (e) {}
+
   // ---------- start ----------
   const apply = (v) => { st = Object.assign({}, DEFAULTS, v || {}); if (!st.saved) st.saved = {}; if (!st.on || !st.signedIn) { target = null; ui.menu = false; ui.settings = false; } rescan(); chromeUi(); };
   if (store) {
