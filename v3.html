@@ -197,6 +197,7 @@ body.panel-open .page { border-top-right-radius: 8px; }
 .tile-mark:hover .x, .tile-mark:focus-visible .x { opacity: 1; transform: none; }
 .tile-mark:hover .lbl, .tile-mark:focus-visible .lbl { opacity: 1; transform: none; }
 /* Micro-interactions, on the Serenity motion tokens */
+.xwin.is-leaving { animation: toast-out var(--m-exit-m) var(--e-exit) both; pointer-events: none; }
 .btn--google .spinner { width: 20px; height: 20px; border-color: rgba(255,255,255,.24); border-top-color: #fff; }
 .btn--google[aria-disabled="true"] { cursor: default; }
 .btn--google.is-done { animation: fade-in var(--m-enter-s) var(--e-enter) both; }
@@ -346,6 +347,8 @@ body.panel-open .page { border-top-right-radius: 8px; }
       setTimeout(function () { delete s.just[i]; render(); }, 1800);
     }, 900);
   }
+  // The window leaves as the toast does: Exit, upward, then the state changes
+  function leave(change, after) { win.classList.add('is-leaving'); setTimeout(function () { win.classList.remove('is-leaving'); change(); render(); if (after) after(); }, 200); }
   function act(a) {
     var t = s.toast;
     if (a === 'retry' && t) { var i = t.i; toast(null); render(); save(i); }
@@ -356,10 +359,10 @@ body.panel-open .page { border-top-right-radius: 8px; }
         s.signing = false;
         if (s.failSignin) { s.failSignin = false; toast({ kind: 'signin-failed' }); render(); return; }
         s.signedOk = true; render();
-        setTimeout(function () { s.signedOk = false; s.signedIn = true; s.win = false; s.settings = false; render(); }, 1100);
+        setTimeout(function () { leave(function () { s.signedOk = false; s.signedIn = true; s.win = false; s.settings = false; }); }, 1100);
       }, 1200);
     }
-    else if (a === 'win-close') { s.win = false; s.settings = false; render(); fab.focus(); }
+    else if (a === 'win-close') { leave(function () { s.win = false; s.settings = false; }, function () { fab.focus(); }); }
     else if (a === 'settings') { s.menu = false; s.settings = true; render(); }
     else if (a === 'signout') { s.menu = false; s.settings = false; s.signedIn = false; s.win = true; toast(null); render(); }
     else if (a === 'hover-btn') { s.hoverBtn = !s.hoverBtn; render(); var sw = win.querySelector('.switch'); if (sw) sw.focus(); }
