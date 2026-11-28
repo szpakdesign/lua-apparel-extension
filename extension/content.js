@@ -306,7 +306,8 @@ svg { display: block; flex: none; }
     const img = imageAt(e.clientX, e.clientY);
     if (img !== target) { target = img; schedule(); }
   }, { capture: true, passive: true });
-  document.addEventListener('pointerleave', () => { target = null; schedule(); }, true);
+  // Only when the pointer leaves the page itself; a capture listener for pointerleave would also fire when it moves from the photo onto our button
+  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget && !ours(e)) { target = null; schedule(); } }, true);
   document.addEventListener('keydown', (e) => {
     if (e.altKey && e.code === 'KeyL' && !e.ctrlKey && !e.metaKey && active() && target) { e.preventDefault(); e.stopPropagation(); save(target); }
     else if (e.key === 'Escape' && (ui.menu || ui.settings)) { ui.menu = false; if (ui.settings) leave(() => { ui.settings = false; }); else chromeUi(); }
