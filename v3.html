@@ -185,6 +185,7 @@ body.panel-open .page { border-top-right-radius: 8px; }
 /* The check confirms a save that has just happened (Figma 7.5); on a later hover the text stands alone */
 .tile-status .ok { display: none; flex: none; }
 .tile.is-just .tile-status .ok { display: block; }
+.tile.is-just .tile-status time { display: none; }
 /* Scrim one Serenity step darker: black 48 %, the Scrim default under white content */
 .tile::after { background: rgba(0,0,0,.48); }
 .tile.is-added .tile-action { display: none; }
@@ -259,7 +260,7 @@ body.panel-open .page { border-top-right-radius: 8px; }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
   grid.innerHTML = POSTS.map(function (t, i) {
-    return '<li class="tile" data-i="' + i + '"><img src="' + src(i) + '" alt="' + esc(t) + '"><button class="tile-action" type="button" data-i="' + i + '"></button><span class="tile-spin" role="progressbar" aria-label="Saving to Lua"></span><span class="tile-status" role="status"><span><svg class="ok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.38L9.75 17.4L19.5 7.12"/></svg>Added to Lua</span><time></time></span><button class="tile-mark" type="button" data-rm="' + i + '" aria-label="Remove from Lua"><span class="m">' + SYMBOL + '</span>' + X + '<span class="lbl">Remove from Lua</span></button></li>';
+    return '<li class="tile" data-i="' + i + '"><img src="' + src(i) + '" alt="' + esc(t) + '"><button class="tile-action" type="button" data-i="' + i + '"></button><span class="tile-spin" role="progressbar" aria-label="Saving to Lua"></span><span class="tile-status" role="status"><span><svg class="ok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.38L9.75 17.4L19.5 7.12"/></svg><span class="msg"></span></span><time></time></span><button class="tile-mark" type="button" data-rm="' + i + '" aria-label="Remove from Lua"><span class="m">' + SYMBOL + '</span>' + X + '<span class="lbl">Remove from Lua</span></button></li>';
   }).join('');
 
   function render() {
@@ -285,7 +286,9 @@ body.panel-open .page { border-top-right-radius: 8px; }
     [].forEach.call(grid.children, function (li, i) {
       var added = !!s.added[i], saving = !!s.saving[i], b = li.querySelector('.tile-action');
       li.classList.toggle('is-added', added); li.classList.toggle('is-saving', saving); li.classList.toggle('is-just', !!s.just[i]);
-      li.querySelector('.tile-status time').textContent = s.when[i] || '';
+      // Right after the click: what just happened. On a later hover: the state, and when it was added
+      li.querySelector('.tile-status .msg').textContent = s.just[i] ? 'Added to Lua' : 'Already in Lua';
+      li.querySelector('.tile-status time').textContent = s.when[i] ? 'Added ' + s.when[i] : '';
             b.innerHTML = SYMBOL + 'Add to Lua';
       b.setAttribute('aria-label', 'Add to Lua');
     });
