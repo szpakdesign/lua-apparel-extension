@@ -181,7 +181,10 @@ body.panel-open .page { border-top-right-radius: 8px; }
 .tile-status { position: absolute; inset: 0; z-index: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px; color: #fff; font-size: 12px; line-height: 16px; text-align: center; pointer-events: none; }
 .tile-status time { color: rgba(255,255,255,.72); }
 /* Added to Lua one step larger: Label/Small 14/20; the date stays Caption/Small */
-.tile-status > span { font-size: 14px; line-height: 20px; }
+.tile-status > span { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; }
+/* The check confirms a save that has just happened (Figma 7.5); on a later hover the text stands alone */
+.tile-status .ok { display: none; flex: none; }
+.tile.is-just .tile-status .ok { display: block; }
 /* Scrim one Serenity step darker: black 48 %, the Scrim default under white content */
 .tile::after { background: rgba(0,0,0,.48); }
 .tile.is-added .tile-action { display: none; }
@@ -256,7 +259,7 @@ body.panel-open .page { border-top-right-radius: 8px; }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
   grid.innerHTML = POSTS.map(function (t, i) {
-    return '<li class="tile" data-i="' + i + '"><img src="' + src(i) + '" alt="' + esc(t) + '"><button class="tile-action" type="button" data-i="' + i + '"></button><span class="tile-spin" role="progressbar" aria-label="Saving to Lua"></span><span class="tile-status" role="status"><span>Added to Lua</span><time></time></span><button class="tile-mark" type="button" data-rm="' + i + '" aria-label="Remove from Lua"><span class="m">' + SYMBOL + '</span>' + X + '<span class="lbl">Remove from Lua</span></button></li>';
+    return '<li class="tile" data-i="' + i + '"><img src="' + src(i) + '" alt="' + esc(t) + '"><button class="tile-action" type="button" data-i="' + i + '"></button><span class="tile-spin" role="progressbar" aria-label="Saving to Lua"></span><span class="tile-status" role="status"><span><svg class="ok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.38L9.75 17.4L19.5 7.12"/></svg>Added to Lua</span><time></time></span><button class="tile-mark" type="button" data-rm="' + i + '" aria-label="Remove from Lua"><span class="m">' + SYMBOL + '</span>' + X + '<span class="lbl">Remove from Lua</span></button></li>';
   }).join('');
 
   function render() {
