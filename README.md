@@ -56,4 +56,4 @@ Manifest V3, for Chrome and Brave. It follows V3 of the prototype (Figma "7. Chr
 - Photos are any `<img>` at least 140 px on each side under the pointer. A save is keyed by the image address without its query string.
 - Demo build, Nov 28, 2026: saves are kept in this browser only (`chrome.storage.local`, key `lua`). Set `ENDPOINT` at the top of `content.js` to POST each save as JSON. Sign-in is simulated and the account shown is the fictional one from the mock-ups.
 - The toolbar icon turns the extension on and off for every tab (badge "off").
-- Fonts: Inter Regular and Medium 4.1 are bundled (`extension/fonts`, SIL Open Font License).
+- Fonts: Inter Regular and Medium 4.1 and IBM Plex Mono Regular (for the shortcut key) are bundled (`extension/fonts`, both under the SIL Open Font License).

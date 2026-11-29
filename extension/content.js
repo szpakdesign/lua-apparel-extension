@@ -7,7 +7,7 @@
   const ENDPOINT = '';
   const LUA_URL = 'https://lua-apparel.vercel.app/?screen=grid';   // straight to the feed: the person is already signed in
   const MIN_SIDE = 140;            // smaller images (avatars, icons) are ignored
-  const SAVE_MS = 700, JUST_MS = 1800, SIGNIN_MS = 1200, SIGNED_MS = 1100, EXIT_MS = 200;
+  const SAVE_MS = 900, JUST_MS = 1800, SIGNIN_MS = 1200, SIGNED_MS = 1100, EXIT_MS = 200;
   const DEFAULTS = { on: true, signedIn: false, winDismissed: false, hoverBtn: true, saved: {} };
 
   const SYMBOL = '<svg viewBox="0 0 29.4 24" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.6619 1.90035C18.2304 -0.880343 23.4044 -0.606816 26.7135 2.70525C30.2529 6.24784 30.2652 12.0323 26.7135 15.5872C23.6931 18.6103 20.3804 21.1807 16.9184 23.3688L16.9172 23.3703L16.9092 23.3752C15.5299 24.2137 13.7998 24.2032 12.4596 23.3749L12.4591 23.3748C8.98762 21.2013 5.66039 18.5712 2.67914 15.5872C-0.913713 11.9911 -0.87232 6.25992 2.67914 2.70525C5.95794 -0.576415 11.1219 -0.849321 14.6619 1.90035ZM12.9261 3.63522C10.314 1.78832 6.72111 2.07691 4.38625 4.41386C1.77671 7.02579 1.75941 11.2496 4.38625 13.8788C7.25271 16.7478 10.39 19.2501 13.7185 21.3374C14.2873 21.6869 15.0697 21.7085 15.6425 21.3381L15.9504 21.1381C19.1293 19.063 22.2068 16.6807 25.0062 13.8788C27.6154 11.2673 27.5803 6.99028 25.0062 4.41386C22.6625 2.06805 19.0192 1.8004 16.4016 3.63508C18.4185 6.06717 19.6027 9.16716 19.6031 12.5599L19.6043 12.6539C19.6118 14.6232 18.4688 16.2777 16.833 17.0633C16.1878 17.3833 15.4715 17.5299 14.6644 17.5299C13.9527 17.5299 13.2731 17.3853 12.6509 17.105L12.5272 17.0472C10.8553 16.2343 9.7266 14.5513 9.73579 12.5948C9.73694 9.20012 10.9373 6.0766 12.9261 3.63522ZM14.6638 5.32786C13.1029 7.33688 12.15 9.86012 12.139 12.5838C12.1509 13.5729 12.6964 14.4133 13.4919 14.8264L13.5698 14.8652L13.5712 14.8658C13.9167 15.0384 14.2039 15.1293 14.6659 15.1293C15.1299 15.1293 15.4568 15.0369 15.7572 14.8677L15.7619 14.8652C16.5932 14.4673 17.2046 13.6011 17.1927 12.5824V12.5812C17.2042 9.85628 16.2884 7.34862 14.6638 5.32786Z" fill="currentColor"/></svg>';
@@ -90,7 +90,7 @@ svg { display: block; flex: none; }
 .acct b, .row b, .user b { display: block; font-weight: 400; font-size: 14px; line-height: 20px; color: var(--primary); }
 .acct span, .row span { display: block; margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--text-2); }
 .row > div { flex: 1; min-width: 0; }
-.kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px 2px; border-radius: 9999px; background: var(--control); color: var(--text-btn); font: 400 12px/18px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px 2px; border-radius: 9999px; background: var(--control); color: var(--text-btn); font: 400 12px/18px "Lua Plex Mono", "IBM Plex Mono", ui-monospace, Menlo, monospace; }
 .switch { flex: none; position: relative; width: 36px; height: 20px; padding: 0; border: 0; border-radius: 9999px; background: var(--control); transition: background var(--m-toggle) var(--e-default); }
 .switch::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 9999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform var(--m-toggle) var(--e-default); }
 .switch[aria-checked="true"] { background: var(--primary); }
@@ -99,7 +99,7 @@ svg { display: block; flex: none; }
 
 /* Floating More button and its menu */
 .fab-wrap { position: fixed; right: 16px; top: 16px; width: 24px; height: 24px; pointer-events: auto; }
-.fab { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 1px solid var(--edge); border-radius: 9999px; background: var(--surface); color: var(--text-btn); box-shadow: var(--elev); animation: pop var(--m-enter-m) var(--e-default) both; transition: background var(--m-feedback) var(--e-default), transform var(--m-feedback) var(--e-default); }
+.fab { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 1px solid var(--edge); border-radius: 9999px; background: var(--surface); color: var(--primary); box-shadow: var(--elev); animation: pop var(--m-enter-m) var(--e-default) both; transition: background var(--m-feedback) var(--e-default), transform var(--m-feedback) var(--e-default); }
 .fab:hover, .fab[aria-expanded="true"] { background: #fff; }
 .fab:active { transform: scale(.92); }
 .menu { position: absolute; right: 0; top: 28px; width: 240px; padding: 4px; border: 1px solid var(--edge); border-radius: 12px; background: var(--surface); box-shadow: var(--elev); transform-origin: top right; animation: pop-menu var(--m-enter-s) var(--e-enter) both; }
@@ -150,9 +150,8 @@ svg { display: block; flex: none; }
   mount();
 
   // Inter comes with the extension; a font built from data is not subject to the page's font rules. Falls back to the system font.
-  ['Regular:400', 'Medium:500'].forEach((f) => {
-    const p = f.split(':');
-    fetch(asset('fonts/Inter-' + p[0] + '.woff2')).then((r) => r.arrayBuffer()).then((buf) => { const face = new FontFace('Lua Inter', buf, { weight: p[1], style: 'normal' }); return face.load().then(() => document.fonts.add(face)); }).catch(() => {});
+  [['Lua Inter', 'Inter-Regular', '400'], ['Lua Inter', 'Inter-Medium', '500'], ['Lua Plex Mono', 'IBMPlexMono-Regular', '400']].forEach((f) => {
+    fetch(asset('fonts/' + f[1] + '.woff2')).then((r) => r.arrayBuffer()).then((buf) => { const face = new FontFace(f[0], buf, { weight: f[2], style: 'normal' }); return face.load().then(() => document.fonts.add(face)); }).catch(() => {});
   });
 
   // ---------- helpers ----------
